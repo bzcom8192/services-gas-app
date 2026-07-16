@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Office Repair Flow - Enterprise Dashboard & Auth</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        darkBg: '#0f172a', /* Slate-900 */
+                        darkCard: '#1e293b', /* Slate-800 */
+                        neonCyan: '#06b6d4', /* Cyan-500 */
+                        indigoPurple: '#6366f1', /* Indigo-500 */
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        /* Skeleton Animation */
+        .skeleton {
+            background: linear-gradient(90deg, #334155 25%, #475569 50%, #334155 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        .light .skeleton {
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-darkBg text-slate-800 dark:text-slate-100 min-h-screen font-sans">
+
+    <div id="authContainer"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/90 backdrop-blur-md">
+        <div
+            class="bg-white dark:bg-darkCard w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-2xl overflow-hidden p-8 space-y-6">
+            <div class="text-center space-y-2">
+                <div
+                    class="inline-block bg-gradient-to-tr from-indigoPurple to-neonCyan p-3.5 rounded-2xl text-white shadow-xl shadow-indigo-500/10 mb-2">
+                    <i class="fa-solid fa-shield-halved text-2xl animate-pulse"></i>
+                </div>
+                <h2
+                    class="text-2xl font-bold bg-gradient-to-r from-indigo-500 to-neonCyan bg-clip-text text-transparent">
+                    FIXFLOW PORTAL</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">กรุณาลงชื่อเข้าใช้งานระบบแจ้งซ่อมองค์กร</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl">
+                <button onclick="switchAuthTab('user-login')" id="tab-user-login"
+                    class="text-xs font-bold py-2 rounded-lg bg-white dark:bg-darkCard text-indigoPurple shadow-sm">
+                    ผู้ใช้ทั่วไป
+                </button>
+                <button onclick="switchAuthTab('admin-login')" id="tab-admin-login"
+                    class="text-xs font-bold py-2 rounded-lg text-slate-500 dark:text-slate-400">
+                    ผู้รับเรื่อง
+                </button>
+                <button onclick="switchAuthTab('register')" id="tab-register"
+                    class="text-xs font-bold py-2 rounded-lg text-slate-500 dark:text-slate-400">
+                    ลงทะเบียน
+                </button>
+            </div>
+
+            <form id="form-user-login" onsubmit="handleUserLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Username
+                        (ชื่อผู้ใช้)</label>
+                    <input type="text" id="loginUsername" required
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigoPurple outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Password
+                        (รหัสผ่าน)</label>
+                    <input type="password" id="loginPassword" required
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigoPurple outline-none">
+                </div>
+                <button type="submit" id="btnLoginUser"
+                    class="w-full py-3 bg-gradient-to-r from-indigoPurple to-cyan-500 text-white rounded-xl text-sm font-semibold hover:from-indigo-500 hover:to-cyan-400 shadow-lg flex justify-center items-center space-x-2">
+                    <span>ลงชื่อเข้าใช้งาน (ผู้ใช้ทั่วไป)</span>
+                </button>
+            </form>
+
+            <form id="form-admin-login" onsubmit="handleAdminLogin(event)" class="space-y-4 hidden">
+                <div class="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-xl">
+                    <p class="text-[11px] text-cyan-500 leading-relaxed">
+                        <i class="fa-solid fa-circle-info mr-1"></i> สำหรับฝ่ายอาคาร/ไอทีผู้รับเรื่อง
+                        กรุณากรอกรหัสผ่านหลักที่ได้รับมอบหมายจากหน่วยงาน
+                    </p>
+                </div>
+                <div>
+                    <label
+                        class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">รหัสเข้าใช้งานของฝ่ายรับเรื่อง</label>
+                    <input type="password" id="adminPasscode" required placeholder="ป้อนรหัสแอดมิน..."
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-neonCyan outline-none">
+                </div>
+                <button type="submit" id="btnLoginAdmin"
+                    class="w-full py-3 bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 font-bold rounded-xl text-sm hover:from-cyan-400 hover:to-indigo-500 shadow-lg flex justify-center items-center space-x-2">
+                    <span>ลงชื่อเข้าใช้งาน (ADMIN)</span>
+                </button>
+            </form>
+
+            <form id="form-register" onsubmit="handleRegister(event)"
+                class="space-y-3 hidden max-h-[50vh] overflow-y-auto pr-1">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">กำหนด Username
+                        (ภาษาอังกฤษเท่านั้น)</label>
+                    <input type="text" id="regUser" required
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3 py-1.5 text-xs outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">กำหนด Password</label>
+                    <input type="password" id="regPass" required
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3 py-1.5 text-xs outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">ชื่อ-นามสกุลจริง</label>
+                    <input type="text" id="regFullName" required
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3 py-1.5 text-xs outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">แผนก / ฝ่าย</label>
+                    <input type="text" id="regDeptField" required placeholder="เช่น บัญชี, การตลาด"
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3 py-1.5 text-xs outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">อีเมลหน่วยงาน</label>
+                    <input type="email" id="regEmailField" required
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3 py-1.5 text-xs outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-400 mb-1">เบอร์โทรศัพท์ติดต่อ</label>
+                    <input type="text" id="regTelField" required
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3 py-1.5 text-xs outline-none">
+                </div>
+                <button type="submit" id="btnRegister"
+                    class="w-full py-2.5 bg-indigoPurple hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition flex justify-center items-center">
+                    <span>ยืนยันการลงทะเบียน</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <div id="mainSystem" class="blur-md pointer-events-none select-none">
+
+        <nav
+            class="sticky top-0 z-40 bg-white/80 dark:bg-darkCard/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-700/50 px-6 py-4">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-gradient-to-tr from-indigoPurple to-neonCyan p-2.5 rounded-xl text-white shadow-lg">
+                        <i class="fa-solid fa-screwdriver-wrench text-xl"></i>
+                    </div>
+                    <div>
+                        <h1
+                            class="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-500 to-neonCyan bg-clip-text text-transparent">
+                            FIXFLOW
+                        </h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Enterprise Repair & Asset
+                            Management</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-xs text-slate-400">เข้าใช้งานโดย</p>
+                        <p class="text-xs font-bold text-slate-800 dark:text-white" id="userDisplayProfile">Guest User
+                        </p>
+                    </div>
+
+                    <button id="themeToggleBtn" onclick="toggleTheme()"
+                        class="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition"
+                        title="เปลี่ยนโหมดหน้าจอ">
+                        <i id="themeIcon" class="fa-solid fa-moon"></i>
+                    </button>
+
+                    <button id="quickNewTicketBtn" onclick="openModal('repairRequestModal')"
+                        class="flex items-center space-x-2 bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white px-4 py-2.5 rounded-lg font-semibold shadow-lg transition">
+                        <i class="fa-solid fa-plus text-sm"></i>
+                        <span>แจ้งซ่อมใหม่</span>
+                    </button>
+
+                    <button onclick="handleLogout()"
+                        class="p-2.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white transition"
+                        title="ออกจากระบบ">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+            <section id="adminMetricsSection">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div
+                        class="bg-white dark:bg-darkCard p-6 rounded-2xl border border-slate-200 dark:border-slate-700/50 shadow-sm overflow-hidden relative">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-slate-500 dark:text-slate-400">รอดำเนินการ</p>
+                                <h3 class="text-3xl font-bold mt-2 text-slate-900 dark:text-white" id="statPending">0
+                                </h3>
+                            </div>
+                            <div class="bg-amber-50 dark:bg-amber-500/10 p-4 rounded-xl text-amber-500">
+                                <i class="fa-solid fa-clock-rotate-left text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-darkCard p-6 rounded-2xl border border-slate-200 dark:border-slate-700/50 shadow-sm overflow-hidden relative">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-slate-500 dark:text-slate-400">กำลังดำเนินการซ่อม</p>
+                                <h3 class="text-3xl font-bold mt-2 text-slate-900 dark:text-white" id="statProgress">0
+                                </h3>
+                            </div>
+                            <div class="bg-indigo-50 dark:bg-indigoPurple/10 p-4 rounded-xl text-indigoPurple">
+                                <i class="fa-solid fa-screwdriver-wrench text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-darkCard p-6 rounded-2xl border border-slate-200 dark:border-slate-700/50 shadow-sm overflow-hidden relative">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-slate-500 dark:text-slate-400">ซ่อมเสร็จสิ้น (Closed)
+                                </p>
+                                <h3 class="text-3xl font-bold mt-2 text-slate-900 dark:text-white" id="statClosed">0
+                                </h3>
+                            </div>
+                            <div class="bg-emerald-50 dark:bg-emerald-500/10 p-4 rounded-xl text-emerald-500">
+                                <i class="fa-solid fa-circle-check text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        class="bg-white dark:bg-darkCard p-6 rounded-2xl border border-slate-200 dark:border-slate-700/50 shadow-sm overflow-hidden relative">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-slate-500 dark:text-slate-400">อะไหล่ใกล้หมด
+                                    (Re-order)</p>
+                                <h3 class="text-3xl font-bold mt-2 text-slate-900 dark:text-white" id="statLowStock">0
+                                    Items</h3>
+                            </div>
+                            <div class="bg-rose-50 dark:bg-rose-500/10 p-4 rounded-xl text-rose-500 animate-pulse">
+                                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section
+                class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 rounded-2xl border border-indigo-500/20 shadow-xl text-white">
+                <div class="max-w-2xl">
+                    <h2 class="text-lg font-semibold flex items-center space-x-2">
+                        <i class="fa-solid fa-magnifying-glass text-neonCyan"></i>
+                        <span>ค้นหาและติดตามสถานะใบแจ้งซ่อม</span>
+                    </h2>
+                    <p class="text-sm text-slate-400 mt-1">กรอก Ticket ID เพื่อเช็คสถานะการเปลี่ยนอะไหล่ ล็อกกิจกรรม
+                        หรือประเมินงาน</p>
+                    <div class="mt-4 flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="searchInput" placeholder="เช่น RE-202607-001"
+                            class="flex-grow bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-neonCyan">
+                        <button onclick="trackTicket()"
+                            class="bg-neonCyan hover:bg-cyan-400 text-slate-950 font-bold px-6 py-3 rounded-xl transition flex items-center justify-center space-x-2 shadow-lg">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>ค้นหางาน</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="trackingResult" class="mt-6 pt-6 border-t border-slate-800 hidden">
+                    <h3 class="text-sm font-semibold text-neonCyan uppercase tracking-wider mb-4">ผลการค้นหาข้อมูลตั๋ว
+                    </h3>
+                    <div
+                        class="grid grid-cols-1 md:grid-cols-3 gap-6 bg-slate-950/40 p-5 rounded-xl border border-slate-800">
+                        <div>
+                            <p class="text-xs text-slate-400">หมายเลข / อุปกรณ์ที่ชำรุด</p>
+                            <p class="font-bold text-white text-base mt-1" id="trackIdAndName">-</p>
+                            <p class="text-xs text-slate-500 mt-1" id="trackSubDetails"></p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400">ช่างผู้รับผิดชอบ / อะไหล่</p>
+                            <p class="font-bold text-white text-base mt-1" id="trackAssignee">-</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400">สถานะปัจจุบัน</p>
+                            <div class="mt-2" id="trackBadge"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8">
+                        <p class="text-xs text-slate-400 mb-4 font-bold uppercase tracking-wider">Progress Timeline</p>
+                        <div class="flex flex-col md:flex-row items-center justify-between relative space-y-6 md:space-y-0"
+                            id="timelineContainer"></div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <section class="lg:col-span-2 space-y-6">
+                    <div id="adminTabNav"
+                        class="flex space-x-2 bg-slate-200/60 dark:bg-slate-900 p-1.5 rounded-xl max-w-sm hidden">
+                        <button onclick="switchSystemTab('tickets')" id="tabBtn-tickets"
+                            class="flex-1 py-2 text-xs font-bold rounded-lg bg-white dark:bg-darkCard text-indigoPurple shadow-md dark:text-white">ใบงานซ่อม</button>
+                        <button onclick="switchSystemTab('inventory')" id="tabBtn-inventory"
+                            class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400">จัดการคลัง</button>
+                        <button onclick="switchSystemTab('technicians')" id="tabBtn-technicians"
+                            class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400">จัดการช่าง</button>
+                    </div>
+
+                    <div id="view-tickets"
+                        class="bg-white dark:bg-darkCard rounded-2xl border border-slate-200 dark:border-slate-700/50 shadow-sm overflow-hidden">
+                        <div
+                            class="px-6 py-5 border-b border-slate-200 dark:border-slate-700/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                            <div>
+                                <h2 class="font-bold text-lg" id="ticketSectionTitle">รายการแจ้งซ่อม</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">แสดงข้อมูลตั๋วของท่านในระบบ
+                                </p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-xs font-semibold text-slate-400">ตัวกรองสถานะ:</span>
+                                <select id="statusFilter" onchange="renderTicketsTable()"
+                                    class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs px-2.5 py-1.5 outline-none">
+                                    <option value="All">ทั้งหมด</option>
+                                    <option value="รอดำเนินการ">รอดำเนินการ</option>
+                                    <option value="กำลังซ่อม">กำลังซ่อม</option>
+                                    <option value="รอการตรวจสอบจากผู้แจ้ง">รอการตรวจสอบ</option>
+                                    <option value="Closed">เสร็จสิ้น (Closed)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr
+                                        class="bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 text-xs uppercase font-semibold border-b border-slate-200 dark:border-slate-700/50">
+                                        <th class="px-6 py-4">Ticket ID</th>
+                                        <th class="px-6 py-4">อุปกรณ์ / สถานที่</th>
+                                        <th class="px-6 py-4">ผู้แจ้ง / แผนก</th>
+                                        <th class="px-6 py-4">ความเร่งด่วน</th>
+                                        <th class="px-6 py-4">สถานะ</th>
+                                        <th class="px-6 py-4 text-right">การจัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ticketsTableBody"
+                                    class="divide-y divide-slate-200 dark:divide-slate-700/50 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="view-inventory"
+                        class="bg-white dark:bg-darkCard rounded-2xl border border-slate-200 dark:border-slate-700/50 shadow-sm overflow-hidden hidden">
+                        <div
+                            class="px-6 py-5 border-b border-slate-200 dark:border-slate-700/50 flex justify-between items-center">
+                            <div>
+                                <h2 class="font-bold text-lg text-slate-900 dark:text-white">
+                                    บริหารจัดการคลังอะไหล่สำนักงาน</h2>
+                                <p class="text-xs text-slate-400 mt-0.5">เพิ่ม ปรับปรุงจำนวนสต็อก
+                                    หรือลบรายการพัสดุอะไหล่จากระบบคลาวด์</p>
+                            </div>
+                            <button onclick="openInventoryCrudModal('ADD')"
+                                class="bg-indigoPurple hover:bg-indigo-500 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center space-x-1.5 transition">
+                                <i class="fa-solid fa-box-open"></i>
+                                <span>เพิ่มอะไหล่ใหม่</span>
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr
+                                        class="bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 text-xs uppercase border-b border-slate-200 dark:border-slate-700/50 font-semibold">
+                                        <th class="px-6 py-4">รหัสอะไหล่</th>
+                                        <th class="px-6 py-4">ชื่อชิ้นส่วนพัสดุ</th>
+                                        <th class="px-6 py-4">จำนวนปัจจุบัน</th>
+                                        <th class="px-6 py-4">จุดเตือนภัย (Reorder)</th>
+                                        <th class="px-6 py-4">หน่วยนับ</th>
+                                        <th class="px-6 py-4 text-right">แอคชัน</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventoryCrudTableBody"
+                                    class="divide-y divide-slate-200 dark:divide-slate-700/50 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="view-technicians"
+                        class="bg-white dark:bg-darkCard rounded-2xl border border-slate-200 dark:border-slate-700/50 shadow-sm overflow-hidden hidden">
+                        <div
+                            class="px-6 py-5 border-b border-slate-200 dark:border-slate-700/50 flex justify-between items-center">
+                            <div>
+                                <h2 class="font-bold text-lg text-slate-900 dark:text-white">
+                                    ทะเบียนรายชื่อช่างปฏิบัติการ</h2>
+                                <p class="text-xs text-slate-400 mt-0.5">ควบคุมบัญชีรายชื่อช่าง ความเชี่ยวชาญ
+                                    และช่องทางส่ง Push Notification</p>
+                            </div>
+                            <button onclick="openTechnicianCrudModal('ADD')"
+                                class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center space-x-1.5 transition">
+                                <i class="fa-solid fa-user-plus"></i>
+                                <span>เพิ่มช่างประจำการ</span>
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr
+                                        class="bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 text-xs uppercase border-b border-slate-200 dark:border-slate-700/50 font-semibold">
+                                        <th class="px-6 py-4">รหัสช่าง</th>
+                                        <th class="px-6 py-4">ชื่อ-นามสกุลช่าง</th>
+                                        <th class="px-6 py-4">สายงานความชำนาญ</th>
+                                        <th class="px-6 py-4">ntfy Topic กำกับ</th>
+                                        <th class="px-6 py-4">สถานะสิทธิ์</th>
+                                        <th class="px-6 py-4 text-right">แอคชัน</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="technicianCrudTableBody"
+                                    class="divide-y divide-slate-200 dark:divide-slate-700/50 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="adminPanelsSection" class="space-y-8">
+                    <div
+                        class="bg-white dark:bg-darkCard p-6 rounded-2xl border border-slate-200 dark:border-slate-700/50 shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="font-bold text-base flex items-center space-x-2">
+                                <i class="fa-solid fa-boxes-stacked text-indigoPurple"></i>
+                                <span>คลังอะไหล่ (Inventory)</span>
+                            </h2>
+                            <span
+                                class="bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-semibold px-2.5 py-1 rounded-full">Preview</span>
+                        </div>
+                        <div class="space-y-4" id="inventoryContainer"></div>
+                    </div>
+
+                    <div
+                        class="bg-white dark:bg-darkCard p-6 rounded-2xl border border-slate-200 dark:border-slate-700/50 shadow-sm">
+                        <h2 class="font-bold text-base flex items-center space-x-2 mb-4">
+                            <i class="fa-solid fa-users text-neonCyan"></i>
+                            <span>รายชื่อช่างปฏิบัติการ</span>
+                        </h2>
+                        <div class="space-y-3" id="techniciansContainer"></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div id="repairRequestModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm hidden">
+        <div
+            class="bg-white dark:bg-darkCard w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden transform transition-all duration-300 scale-95">
+            <div
+                class="px-6 py-4 border-b border-slate-200 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-900/40 flex justify-between items-center">
+                <h3 class="font-bold text-lg flex items-center space-x-2">
+                    <i class="fa-solid fa-circle-exclamation text-indigoPurple"></i>
+                    <span>ฟอร์มแจ้งซ่อมอุปกรณ์สำนักงาน</span>
+                </h3>
+                <button type="button" onclick="closeModal('repairRequestModal')"
+                    class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="submitRepairForm(event)" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label
+                            class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ชื่อผู้แจ้ง</label>
+                        <input type="text" required id="reqName" readonly
+                            class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3.5 py-2 text-sm outline-none cursor-not-allowed">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">แผนก</label>
+                        <input type="text" required id="reqDept" readonly
+                            class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3.5 py-2 text-sm outline-none cursor-not-allowed">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label
+                            class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">อีเมลติดต่อ</label>
+                        <input type="email" required id="reqEmail" readonly
+                            class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3.5 py-2 text-sm outline-none cursor-not-allowed">
+                    </div>
+                    <div>
+                        <label
+                            class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">เบอร์โทรศัพท์</label>
+                        <input type="text" required id="reqTel" readonly
+                            class="w-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3.5 py-2 text-sm outline-none cursor-not-allowed">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ชื่ออุปกรณ์ /
+                        รหัสทรัพย์สิน</label>
+                    <input type="text" required id="reqAsset" placeholder="เช่น เครื่องพิมพ์ HP LaserJet ชั้น 4"
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-indigoPurple outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">สถานที่ตั้ง
+                            (ตึก/ชั้น)</label>
+                        <input type="text" required id="reqLocation" placeholder="อาคาร A ชั้น 3"
+                            class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-indigoPurple outline-none">
+                    </div>
+                    <div>
+                        <label
+                            class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ระดับความเร่งด่วน</label>
+                        <select id="reqUrgency"
+                            class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-indigoPurple outline-none">
+                            <option value="ปกติ">ปกติ (ซ่อมบำรุงทั่วไป)</option>
+                            <option value="ด่วน">ด่วน (กระทบระบบงานบางส่วน)</option>
+                            <option value="ด่วนที่สุด">ด่วนที่สุด (ไม่สามารถทำงานต่อได้)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label
+                        class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">รายละเอียดและอาการที่ชำรุด</label>
+                    <textarea required id="reqDesc" rows="3"
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-indigoPurple outline-none"></textarea>
+                </div>
+                <div>
+                    <label
+                        class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">อัปโหลดรูปภาพหลักฐาน</label>
+                    <div
+                        class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-slate-300 dark:border-slate-700 border-dashed rounded-xl hover:border-neonCyan transition">
+                        <div class="space-y-1 text-center">
+                            <i class="fa-solid fa-cloud-arrow-up text-3xl text-slate-400 mb-2"></i>
+                            <div class="flex text-sm text-slate-600 dark:text-slate-300">
+                                <label
+                                    class="relative cursor-pointer rounded-md font-semibold text-neonCyan hover:underline">
+                                    <span id="fileNameDisplay">เลือกไฟล์รูปภาพ</span>
+                                    <input id="reqFile" type="file" accept="image/*" class="sr-only"
+                                        onchange="handleFileChange(this)">
+                                </label>
+                            </div>
+                            <p class="text-xs text-slate-500">PNG, JPG, GIF สูงสุด 5MB</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-100 dark:border-slate-700">
+                    <button type="button" onclick="closeModal('repairRequestModal')"
+                        class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-xl text-sm font-semibold">ยกเลิก</button>
+                    <button type="submit" id="btnSubmitRepair"
+                        class="bg-gradient-to-r from-indigoPurple to-cyan-500 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:from-indigo-500 hover:to-cyan-400">ส่งคำขอแจ้งซ่อม</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="statusUpdateModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm hidden">
+        <div
+            class="bg-white dark:bg-darkCard w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden transform transition scale-95">
+            <div
+                class="px-6 py-4 border-b border-slate-200 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-900/40 flex justify-between items-center">
+                <h3 class="font-bold text-lg flex items-center space-x-2">
+                    <i class="fa-solid fa-pen-to-square text-neonCyan"></i>
+                    <span>อัปเดตงานและบันทึกปิดงาน</span>
+                </h3>
+                <button type="button" onclick="closeModal('statusUpdateModal')"
+                    class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="submitStatusUpdate(event)" class="p-6 space-y-4">
+                <input type="hidden" id="updateTicketId">
+                <div>
+                    <p class="text-xs text-slate-400">เลขที่แจ้งซ่อม</p>
+                    <p class="text-base font-bold text-slate-950 dark:text-white" id="updateTicketIdDisplay">-</p>
+                </div>
+                <div>
+                    <label
+                        class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ระบุช่างผู้รับผิดชอบ</label>
+                    <select id="updateAssignee"
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3.5 py-2 text-sm outline-none"></select>
+                </div>
+                <div>
+                    <label
+                        class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">เปลี่ยนสถานะ</label>
+                    <select id="updateStatus" onchange="togglePartsSection()"
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3.5 py-2 text-sm outline-none">
+                        <option value="รอดำเนินการ">รอดำเนินการ</option>
+                        <option value="กำลังซ่อม">กำลังซ่อม</option>
+                        <option value="รอการตรวจสอบจากผู้แจ้ง">ซ่อมเสร็จแล้ว (ส่งผู้ใช้ตรวจและประเมิน)</option>
+                        <option value="ยกเลิก">ยกเลิกใบงาน</option>
+                    </select>
+                </div>
+                <div id="partsDeductionSection"
+                    class="p-4 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700/50 hidden">
+                    <h4 class="text-xs font-bold text-indigoPurple uppercase mb-2">ตัดสต็อกคลังอะไหล่</h4>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-1">เลือกอะไหล่ที่ใช้</label>
+                            <select id="updatePartId"
+                                class="w-full bg-white dark:bg-darkCard border rounded-lg px-2 py-1 text-xs outline-none"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-1">จำนวนที่ใช้</label>
+                            <input type="number" id="updatePartQty" min="0" value="0"
+                                class="w-full bg-white dark:bg-darkCard border rounded-lg px-2 py-1 text-xs outline-none">
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-100 dark:border-slate-700">
+                    <button type="button" onclick="closeModal('statusUpdateModal')"
+                        class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-xl text-sm font-semibold">ยกเลิก</button>
+                    <button type="submit" id="btnSaveStatus"
+                        class="bg-neonCyan text-slate-950 px-5 py-2 rounded-xl text-sm font-semibold shadow-lg">บันทึกข้อมูล</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="csatModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm hidden">
+        <div
+            class="bg-white dark:bg-darkCard w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden transform transition scale-95">
+            <div class="p-6 text-center space-y-6">
+                <div
+                    class="mx-auto w-16 h-16 bg-emerald-50 dark:bg-emerald-500/10 rounded-full text-emerald-500 flex items-center justify-center text-3xl">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-xl text-slate-950 dark:text-white">ยืนยันการปิดงานซ่อม</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">โปรดให้คะแนนความพึงพอใจ
+                        เพื่อปรับปรุงระบบงาน</p>
+                </div>
+                <input type="hidden" id="csatTicketId">
+                <div class="flex justify-center space-x-2 text-2xl text-slate-300 dark:text-slate-600">
+                    <button type="button" onclick="setCsatScore(1)" class="star-btn hover:text-amber-400 transition"><i
+                            class="fa-solid fa-star"></i></button>
+                    <button type="button" onclick="setCsatScore(2)" class="star-btn hover:text-amber-400 transition"><i
+                            class="fa-solid fa-star"></i></button>
+                    <button type="button" onclick="setCsatScore(3)" class="star-btn hover:text-amber-400 transition"><i
+                            class="fa-solid fa-star"></i></button>
+                    <button type="button" onclick="setCsatScore(4)" class="star-btn hover:text-amber-400 transition"><i
+                            class="fa-solid fa-star"></i></button>
+                    <button type="button" onclick="setCsatScore(5)" class="star-btn hover:text-amber-400 transition"><i
+                            class="fa-solid fa-star"></i></button>
+                </div>
+                <p id="starHintText" class="text-xs font-semibold text-amber-500">-</p>
+                <div>
+                    <textarea id="csatComment" placeholder="กรอกความคิดเห็นเพิ่มเติม (ถ้ามี)..."
+                        class="w-full bg-slate-50 dark:bg-slate-900 border rounded-xl px-3.5 py-2 text-xs focus:ring-2 focus:ring-emerald-500 outline-none"
+                        rows="2"></textarea>
+                </div>
+                <div class="flex space-x-3 justify-center">
+                    <button type="button" onclick="closeModal('csatModal')"
+                        class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-xl text-xs font-semibold">ภายหลัง</button>
+                    <button type="button" onclick="submitCSAT()" id="btnSubmitCsat"
+                        class="bg-emerald-500 hover:bg-emerald-400 text-white px-5 py-2 rounded-xl text-xs font-semibold">ปิดงานสมบูรณ์
+                        (Closed)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="inventoryCrudModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm hidden">
+        <div
+            class="bg-white dark:bg-darkCard w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden transform transition scale-95">
+            <div
+                class="px-6 py-4 border-b border-slate-200 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-900/40 flex justify-between items-center">
+                <h3 class="font-bold text-md text-slate-900 dark:text-white" id="invModalTitle">จัดการข้อมูลอะไหล่</h3>
+                <button type="button" onclick="closeModal('inventoryCrudModal')"
+                    class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="submitInventoryCrud(event)" class="p-6 space-y-4">
+                <input type="hidden" id="invFormMode">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">รหัสอะไหล่ (PartID)</label>
+                    <input type="text" id="invPartId" placeholder="เช่น PART-04" required
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3 py-2 text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">ชื่ออะไหล่ชิ้นส่วน</label>
+                    <input type="text" id="invPartName" placeholder="เช่น แบตเตอรี่ UPS 12V" required
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3 py-2 text-sm outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">จำนวนคงเหลือ</label>
+                        <input type="number" id="invQty" min="0" required
+                            class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1">จุดเตือนภัย (Reorder)</label>
+                        <input type="number" id="invReorder" min="0" required
+                            class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3 py-2 text-sm outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">หน่วยนับ</label>
+                    <input type="text" id="invUnit" placeholder="ชิ้น, ตัว, ตลับ" required
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3 py-2 text-sm outline-none">
+                </div>
+                <div class="flex justify-end space-x-3 pt-4 border-t dark:border-slate-700">
+                    <button type="button" onclick="closeModal('inventoryCrudModal')"
+                        class="bg-slate-100 dark:bg-slate-800 text-slate-400 px-4 py-2 rounded-xl text-xs font-bold">ยกเลิก</button>
+                    <button type="submit" id="btnSaveInvCrud"
+                        class="bg-indigoPurple text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md">บันทึกข้อมูลคลัง</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="technicianCrudModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm hidden">
+        <div
+            class="bg-white dark:bg-darkCard w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden transform transition scale-95">
+            <div
+                class="px-6 py-4 border-b border-slate-200 dark:border-slate-700/50 bg-slate-50 dark:bg-slate-900/40 flex justify-between items-center">
+                <h3 class="font-bold text-md text-slate-900 dark:text-white" id="techModalTitle">จัดการทะเบียนช่าง</h3>
+                <button type="button" onclick="closeModal('technicianCrudModal')"
+                    class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="submitTechnicianCrud(event)" class="p-6 space-y-4">
+                <input type="hidden" id="techFormMode">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">รหัสประจำตัวช่าง (TechID)</label>
+                    <input type="text" id="techIdField" placeholder="เช่น T03" required
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3 py-2 text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">ชื่อ-นามสกุลช่าง</label>
+                    <input type="text" id="techNameField" placeholder="ช่างประหยัด เร่งซ่อม" required
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3 py-2 text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">สายงานความชำนาญ
+                        (Specialization)</label>
+                    <input type="text" id="techSpecField" placeholder="เช่น เครื่องพิมพ์, แอร์สำนักงาน" required
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3 py-2 text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">ntfy Topic ประจำตัว</label>
+                    <input type="text" id="techTopicField" placeholder="company-it-repair-2026" required
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3 py-2 text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">สถานะสิทธิ์</label>
+                    <select id="techStatusField"
+                        class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl px-3.5 py-2 text-sm outline-none">
+                        <option value="Active">Active (ปฏิบัติงานปกติ)</option>
+                        <option value="Inactive">Inactive (ระงับสิทธิ์ชั่วคราว)</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-3 pt-4 border-t dark:border-slate-700">
+                    <button type="button" onclick="closeModal('technicianCrudModal')"
+                        class="bg-slate-100 dark:bg-slate-800 text-slate-400 px-4 py-2 rounded-xl text-xs font-bold">ยกเลิก</button>
+                    <button type="submit" id="btnSaveTechCrud"
+                        class="bg-cyan-600 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md">บันทึกข้อมูลช่าง</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        // --- API CONFIGURATION ---
+        const API_URL = "https://script.google.com/macros/s/AKfycbwiZ2xNGGVGr71Y78DZE7eF9XcxjXvZoXdz8VDtYXFGxPz2FWPXzlffp0c4k0wHhJOz/exec";
+
+        let tickets = [];
+        let inventory = [];
+        let technicians = [];
+        let users = [];
+        let systemConfig = [];
+
+        let currentSession = { isLoggedIn: false, role: null, userObj: null };
+        let selectedScore = 0;
+        let base64FileData = "";
+        let base64FileName = "";
+
+        // --- BUTTON LOADING STATE CONTROLLER (ย้ายขึ้นมาด้านบนเพื่อแก้ปัญหา Not Defined) ---
+        function setLoadingState(btnId, isLoading, text) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            btn.disabled = isLoading;
+            if (isLoading) {
+                btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin mr-2"></i> <span>${text}</span>`;
+            } else {
+                btn.innerHTML = `<span>${text}</span>`;
+            }
+        }
+
+        // --- AUTHENTICATION TAB CONTROLLERS ---
+        function switchAuthTab(tab) {
+            const tabs = ['user-login', 'admin-login', 'register'];
+            tabs.forEach(t => {
+                document.getElementById(`tab-${t}`).className = "text-xs font-bold py-2 rounded-lg text-slate-500 dark:text-slate-400";
+            });
+            document.getElementById(`tab-${tab}`).className = "text-xs font-bold py-2 rounded-lg bg-white dark:bg-darkCard text-indigoPurple shadow-sm dark:text-white";
+
+            document.getElementById('form-user-login').classList.add('hidden');
+            document.getElementById('form-admin-login').classList.add('hidden');
+            document.getElementById('form-register').classList.add('hidden');
+            document.getElementById(`form-${tab}`).classList.remove('hidden');
+        }
+
+        // --- CORE VIEWPORT NAVIGATION FOR ADMIN ---
+        function switchSystemTab(activeTab) {
+            const tabs = ['tickets', 'inventory', 'technicians'];
+            tabs.forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                document.getElementById(`tabBtn-${t}`).className = "flex-1 py-2 text-xs font-bold rounded-lg text-slate-500 dark:text-slate-400";
+            });
+
+            document.getElementById(`view-${activeTab}`).classList.remove('hidden');
+            document.getElementById(`tabBtn-${activeTab}`).className = "flex-1 py-2 text-xs font-bold rounded-lg bg-white dark:bg-darkCard text-indigoPurple shadow-md dark:text-white";
+        }
+
+        // --- FETCH ENGINE (GET & POST) ---
+        async function fetchFromCloud(actionParams) {
+            try {
+                const response = await fetch(`${API_URL}?${actionParams}`);
+                return await response.json();
+            } catch (error) {
+                console.error("GET Fetching Error:", error);
+                return [];
+            }
+        }
+
+        async function postToCloud(payload) {
+            try {
+                await fetch(API_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                return { status: "success" };
+            } catch (error) {
+                console.error("POST Fetching Error:", error);
+                return { status: "error", message: error.toString() };
+            }
+        }
+
+        // --- CLOUD SYNCHRONIZATION ---
+        async function syncAllData() {
+            showTableSkeleton();
+            if (currentSession.role === 'admin') {
+                showCrudTableSkeleton('inventoryCrudTableBody', 5);
+                showCrudTableSkeleton('technicianCrudTableBody', 6);
+            }
+
+            const tData = await fetchFromCloud("action=getTickets");
+            const iData = await fetchFromCloud("action=getInventory");
+            const techData = await fetchFromCloud("action=getTechnicians");
+            const configData = await fetchFromCloud("action=getSystemConfig");
+
+            tickets = Array.isArray(tData) ? tData : [];
+            inventory = Array.isArray(iData) ? iData : [];
+            technicians = Array.isArray(techData) ? techData : [];
+            systemConfig = Array.isArray(configData) ? configData : [];
+
+            renderTicketsTable();
+            renderInventoryPreviews();
+            renderTechniciansPreviews();
+
+            if (currentSession.role === 'admin') {
+                renderInventoryCrudTable();
+                renderTechnicianCrudTable();
+            }
+
+            updateDashboardMetrics();
+            populateTechnicianDropdown();
+            populatePartDropdown();
+        }
+
+        // --- SKELETON RENDERERS ---
+        function showTableSkeleton() {
+            const tbody = document.getElementById('ticketsTableBody');
+            tbody.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="px-6 py-4"><div class="h-4 w-16 skeleton rounded"></div></td>
+                        <td class="px-6 py-4"><div class="h-4 w-32 skeleton rounded mb-2"></div><div class="h-3 w-20 skeleton rounded"></div></td>
+                        <td class="px-6 py-4"><div class="h-4 w-24 skeleton rounded mb-2"></div><div class="h-3 w-16 skeleton rounded"></div></td>
+                        <td class="px-6 py-4"><div class="h-6 w-16 skeleton rounded-full"></div></td>
+                        <td class="px-6 py-4"><div class="h-4 w-20 skeleton rounded"></div></td>
+                        <td class="px-6 py-4 text-right"><div class="h-8 w-16 skeleton rounded-lg inline-block"></div></td>
+                    </tr>`;
+            }
+        }
+
+        function showCrudTableSkeleton(tbodyId, cols) {
+            const tbody = document.getElementById(tbodyId);
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                let colStr = '';
+                for (let j = 0; j < cols; j++) colStr += `<td class="px-6 py-4"><div class="h-4 w-20 skeleton rounded"></div></td>`;
+                tbody.innerHTML += `<tr>${colStr}</tr>`;
+            }
+        }
+
+        // --- AUTHENTICATION ACTIONS ---
+        async function handleRegister(e) {
+            e.preventDefault();
+            setLoadingState('btnRegister', true, "กำลังลงทะเบียน...");
+            const uData = await fetchFromCloud("action=getUsers");
+            users = Array.isArray(uData) ? uData : [];
+
+            const usernameInput = document.getElementById('regUser').value.trim();
+            if (users.some(u => u.Username.toLowerCase() === usernameInput.toLowerCase())) {
+                alert("ชื่อผู้ใช้นี้มีอยู่ในระบบแล้ว");
+                setLoadingState('btnRegister', false, "ยืนยันการลงทะเบียน");
+                return;
+            }
+
+            await postToCloud({
+                action: "registerUser",
+                Username: usernameInput,
+                Password: document.getElementById('regPass').value,
+                FullName: document.getElementById('regFullName').value,
+                Department: document.getElementById('regDeptField').value,
+                Email: document.getElementById('regEmailField').value,
+                Tel: document.getElementById('regTelField').value
+            });
+
+            alert("ลงทะเบียนสำเร็จ! กรุณาล็อกอิน");
+            setLoadingState('btnRegister', false, "ยืนยันการลงทะเบียน");
+            e.target.reset();
+            switchAuthTab('user-login');
+        }
+
+        async function handleUserLogin(e) {
+            e.preventDefault();
+            setLoadingState('btnLoginUser', true, "กำลังตรวจสอบข้อมูล...");
+            const uData = await fetchFromCloud("action=getUsers");
+            users = Array.isArray(uData) ? uData : [];
+
+            const foundUser = users.find(u => u.Username.toLowerCase() === document.getElementById('loginUsername').value.trim().toLowerCase() && u.Password === document.getElementById('loginPassword').value);
+
+            if (foundUser) {
+                currentSession = { isLoggedIn: true, role: 'user', userObj: foundUser };
+                setLoadingState('btnLoginUser', false, "ลงชื่อเข้าใช้งาน (ผู้ใช้ทั่วไป)");
+                enterSystem();
+            } else {
+                alert("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+                setLoadingState('btnLoginUser', false, "ลงชื่อเข้าใช้งาน (ผู้ใช้ทั่วไป)");
+            }
+        }
+
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            setLoadingState('btnLoginAdmin', true, "กำลังตรวจสอบรหัส...");
+            const configData = await fetchFromCloud("action=getSystemConfig");
+            systemConfig = Array.isArray(configData) ? configData : [];
+
+            const adminPassConfig = systemConfig.find(config => config.ConfigKey === 'admin_passcode');
+            const actualPasscode = adminPassConfig?.ConfigValue || 'dtiadminsau';
+
+            if (document.getElementById('adminPasscode').value === actualPasscode) {
+                currentSession = { isLoggedIn: true, role: 'admin', userObj: { FullName: "แอดมินฝ่ายอาคาร (DTI)", Department: "IT/Facility Admin" } };
+                setLoadingState('btnLoginAdmin', false, "ลงชื่อเข้าใช้งาน (ADMIN)");
+                enterSystem();
+            } else {
+                alert("รหัสเข้าใช้งานผู้ดูแลระบบไม่ถูกต้อง");
+                setLoadingState('btnLoginAdmin', false, "ลงชื่อเข้าใช้งาน (ADMIN)");
+            }
+        }
+
+        function handleLogout() {
+            currentSession = { isLoggedIn: false, role: null, userObj: null };
+            document.getElementById('authContainer').classList.remove('hidden');
+            document.getElementById('mainSystem').className = "blur-md pointer-events-none select-none";
+            document.getElementById('adminTabNav').classList.add('hidden');
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('adminPasscode').value = '';
+        }
+
+        function enterSystem() {
+            document.getElementById('authContainer').classList.add('hidden');
+            document.getElementById('mainSystem').className = "min-h-screen bg-slate-50 dark:bg-darkBg text-slate-800 dark:text-slate-100 font-sans";
+            document.getElementById('userDisplayProfile').innerText = `${currentSession.userObj.FullName} (${currentSession.userObj.Department})`;
+
+            if (currentSession.role === 'admin') {
+                document.getElementById('adminMetricsSection').classList.remove('hidden');
+                document.getElementById('adminPanelsSection').classList.add('hidden');
+                document.getElementById('adminTabNav').classList.remove('hidden');
+                document.getElementById('quickNewTicketBtn').classList.add('hidden');
+                document.getElementById('ticketSectionTitle').innerText = "แผงจัดการสถานะแจ้งซ่อม (Admin Dashboard)";
+                switchSystemTab('tickets');
+            } else {
+                document.getElementById('adminMetricsSection').classList.add('hidden');
+                document.getElementById('adminPanelsSection').classList.remove('hidden');
+                document.getElementById('adminTabNav').classList.add('hidden');
+                document.getElementById('quickNewTicketBtn').classList.remove('hidden');
+                document.getElementById('ticketSectionTitle').innerText = "ประวัติการแจ้งซ่อมของท่าน";
+
+                document.getElementById('reqName').value = currentSession.userObj.FullName;
+                document.getElementById('reqDept').value = currentSession.userObj.Department;
+                document.getElementById('reqEmail').value = currentSession.userObj.Email;
+                document.getElementById('reqTel').value = currentSession.userObj.Tel;
+            }
+            syncAllData();
+        }
+
+        // --- FILE STORAGE HANDLER ---
+        function handleFileChange(input) {
+            const file = input.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) { alert("ไฟล์รูปภาพต้องมีขนาดไม่เกิน 5MB"); input.value = ""; return; }
+            document.getElementById('fileNameDisplay').innerText = file.name;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                base64FileData = e.target.result.split(",")[1];
+                base64FileName = file.name;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // --- OPEN CONTROL INTERFACE (FIXED MODAL BUGS) ---
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                if (modal.firstElementChild) {
+                    modal.firstElementChild.classList.remove('scale-95');
+                    modal.firstElementChild.classList.add('scale-100');
+                }
+            }, 50);
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            if (modal.firstElementChild) {
+                modal.firstElementChild.classList.remove('scale-100');
+                modal.firstElementChild.classList.add('scale-95');
+            }
+            setTimeout(() => { modal.classList.add('hidden'); }, 150);
+        }
+
+        function openStatusUpdateModal(ticketId) {
+            const ticket = tickets.find(t => t.TicketID === ticketId);
+            if (!ticket) { alert("ไม่พบข้อมูลใบงานแจ้งซ่อมนี้"); return; }
+
+            document.getElementById('updateTicketId').value = ticket.TicketID;
+            document.getElementById('updateTicketIdDisplay').innerText = `${ticket.TicketID} (${ticket.AssetName})`;
+            document.getElementById('updateAssignee').value = ticket.Assignee || "";
+            document.getElementById('updateStatus').value = ticket.Status;
+
+            togglePartsSection(); // เรียกฟังก์ชันเช็คเพื่อซ่อน/แสดงช่องอะไหล่
+            openModal('statusUpdateModal');
+        }
+
+        // ✨ แก้ไขบั๊กฟังก์ชัน togglePartsSection ที่หายไป
+        function togglePartsSection() {
+            const statusVal = document.getElementById('updateStatus').value;
+            const partsSec = document.getElementById('partsDeductionSection');
+            if (!partsSec) return;
+
+            if (statusVal === 'รอการตรวจสอบจากผู้แจ้ง') {
+                partsSec.classList.remove('hidden');
+            } else {
+                partsSec.classList.add('hidden');
+            }
+        }
+
+        // --- DATA RENDERING COMPONENT EXECUTION ---
+        function renderTicketsTable() {
+            const filterValue = document.getElementById('statusFilter').value;
+            const tbody = document.getElementById('ticketsTableBody');
+            tbody.innerHTML = '';
+
+            let userTickets = tickets;
+            if (currentSession.role === 'user') {
+                userTickets = tickets.filter(t => t.SubmitterName === currentSession.userObj.FullName);
+            }
+
+            const filteredTickets = userTickets.filter(t => filterValue === 'All' || t.Status === filterValue);
+
+            if (filteredTickets.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-xs text-slate-400">ไม่พบรายการข้อมูลใบแจ้งซ่อม</td></tr>`;
+                return;
+            }
+
+            filteredTickets.forEach(ticket => {
+                let urgencyBadge = ticket.Urgency === 'ด่วนที่สุด' ? `<span class="bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs px-2.5 py-1 rounded-full font-bold">ด่วนที่สุด</span>` :
+                    ticket.Urgency === 'ด่วน' ? `<span class="bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 text-xs px-2.5 py-1 rounded-full font-medium">ด่วน</span>` :
+                        `<span class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs px-2.5 py-1 rounded-full">ปกติ</span>`;
+
+                let statusBadge = ticket.Status === 'รอดำเนินการ' ? `<span class="text-amber-500 font-semibold text-xs"><i class="fa-solid fa-circle text-[8px] animate-pulse"></i> รอดำเนินการ</span>` :
+                    ticket.Status === 'กำลังซ่อม' ? `<span class="text-indigoPurple font-semibold text-xs"><i class="fa-solid fa-gear text-xs animate-spin"></i> กำลังซ่อม</span>` :
+                        ticket.Status === 'รอการตรวจสอบจากผู้แจ้ง' ? `<span class="bg-purple-100 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 text-xs px-2.5 py-1 rounded-full font-semibold">รอผู้แจ้งตรวจ</span>` :
+                            `<span class="text-emerald-500 font-semibold text-xs"><i class="fa-solid fa-check-double text-xs"></i> Closed</span>`;
+
+                let actionButton = '';
+                if (currentSession.role === 'admin' && ticket.Status !== 'Closed') {
+                    actionButton = `<button onclick="openStatusUpdateModal('${ticket.TicketID}')" class="bg-slate-100 dark:bg-slate-800 hover:bg-neonCyan hover:text-slate-950 text-slate-700 dark:text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition-all duration-150">จัดการงาน</button>`;
+                } else if (currentSession.role === 'user' && ticket.Status === 'รอการตรวจสอบจากผู้แจ้ง') {
+                    actionButton = `<button onclick="openCsatModal('${ticket.TicketID}')" class="bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition shadow-md">ตรวจ & ปิดงาน</button>`;
+                } else if (ticket.Status === 'Closed') {
+                    actionButton = `<span class="text-xs text-slate-400"><i class="fa-solid fa-star text-amber-400"></i> ${ticket.CSATScore || '5'} ดาว</span>`;
+                } else {
+                    actionButton = `<span class="text-xs text-slate-400">รอช่างรับเรื่อง</span>`;
+                }
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition duration-150">
+                        <td class="px-6 py-4 font-bold text-slate-900 dark:text-white">${ticket.TicketID}</td>
+                        <td class="px-6 py-4"><p class="font-semibold text-slate-800 dark:text-slate-200">${ticket.AssetName}</p><p class="text-xs text-slate-400">${ticket.Location}</p></td>
+                        <td class="px-6 py-4"><p class="font-medium text-slate-800 dark:text-slate-200">${ticket.SubmitterName}</p><p class="text-xs text-slate-400">${ticket.Department}</p></td>
+                        <td class="px-6 py-4">${urgencyBadge}</td>
+                        <td class="px-6 py-4">${statusBadge}</td>
+                        <td class="px-6 py-4 text-right">${actionButton}</td>
+                    </tr>`;
+            });
+        }
+
+        function renderInventoryCrudTable() {
+            const tbody = document.getElementById('inventoryCrudTableBody');
+            if (!tbody) return; tbody.innerHTML = '';
+            inventory.forEach(item => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 text-xs">
+                        <td class="px-6 py-4 font-bold">${item.PartID}</td>
+                        <td class="px-6 py-4 font-medium text-slate-900 dark:text-white">${item.PartName}</td>
+                        <td class="px-6 py-4 font-bold text-sm">${item.Quantity}</td>
+                        <td class="px-6 py-4 text-slate-400">${item.ReorderPoint}</td>
+                        <td class="px-6 py-4">${item.Unit}</td>
+                        <td class="px-6 py-4 text-right space-x-2">
+                            <button onclick="openInventoryCrudModal('EDIT', '${item.PartID}')" class="text-indigoPurple hover:underline font-semibold">แก้ไข</button>
+                            <button onclick="deleteInventoryItem('${item.PartID}')" class="text-rose-500 hover:underline font-semibold">ลบ</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function renderTechnicianCrudTable() {
+            const tbody = document.getElementById('technicianCrudTableBody');
+            if (!tbody) return; tbody.innerHTML = '';
+            technicians.forEach(tech => {
+                const statusColor = tech.AccountStatus === 'Active' ? 'text-emerald-500 bg-emerald-500/10' : 'text-slate-400 bg-slate-500/10';
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 text-xs">
+                        <td class="px-6 py-4 font-bold">${tech.TechID}</td>
+                        <td class="px-6 py-4 font-semibold text-slate-900 dark:text-white">${tech.TechName}</td>
+                        <td class="px-6 py-4">${tech.Specialization}</td>
+                        <td class="px-6 py-4 text-slate-400">${tech.NtfyTopic}</td>
+                        <td class="px-6 py-4"><span class="px-2 py-0.5 rounded-full font-bold ${statusColor}">${tech.AccountStatus}</span></td>
+                        <td class="px-6 py-4 text-right space-x-2">
+                            <button onclick="openTechnicianCrudModal('EDIT', '${tech.TechID}')" class="text-cyan-500 hover:underline font-semibold">แก้ไข</button>
+                            <button onclick="deleteTechnicianItem('${tech.TechID}')" class="text-rose-500 hover:underline font-semibold">ลบ</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function renderInventoryPreviews() {
+            const container = document.getElementById('inventoryContainer');
+            if (!container) return; container.innerHTML = '';
+            inventory.slice(0, 4).forEach(item => {
+                const isLow = parseInt(item.Quantity) <= parseInt(item.ReorderPoint);
+                const pillColor = isLow ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+                container.innerHTML += `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200/50 dark:border-slate-800">
+                        <div><p class="text-sm font-semibold text-slate-800 dark:text-slate-200">${item.PartName}</p><p class="text-xs text-slate-400">รหัส: ${item.PartID}</p></div>
+                        <div class="text-right"><span class="text-xs font-bold px-2 py-1 rounded-md ${pillColor}">คงเหลือ: ${item.Quantity}</span></div>
+                    </div>`;
+            });
+        }
+
+        function renderTechniciansPreviews() {
+            const container = document.getElementById('techniciansContainer');
+            if (!container) return; container.innerHTML = '';
+            technicians.forEach(tech => {
+                container.innerHTML += `
+                    <div class="flex items-center space-x-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200/50 dark:border-slate-800">
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-500 to-indigoPurple flex items-center justify-center text-white font-bold text-sm">${tech.TechName.charAt(3)}</div>
+                        <div><p class="text-xs font-semibold text-slate-800 dark:text-slate-200">${tech.TechName}</p><p class="text-[10px] text-slate-400">${tech.Specialization}</p></div>
+                    </div>`;
+            });
+        }
+
+        // --- ADMIN MODAL OPERATIONS ---
+        function openInventoryCrudModal(mode, partId = '') {
+            document.getElementById('invFormMode').value = mode;
+            if (mode === 'ADD') {
+                document.getElementById('invModalTitle').innerText = "➕ เพิ่มรายการอะไหล่ชิ้นใหม่";
+                document.getElementById('invPartId').value = "PART-0" + (inventory.length + 1);
+                document.getElementById('invPartId').readOnly = false;
+                document.getElementById('invPartName').value = '';
+                document.getElementById('invQty').value = 0;
+                document.getElementById('invReorder').value = 2;
+                document.getElementById('invUnit').value = 'ชิ้น';
+            } else {
+                document.getElementById('invModalTitle').innerText = "📝 แก้ไขข้อมูลสต็อกอะไหล่";
+                const item = inventory.find(i => i.PartID === partId);
+                if (!item) return;
+                document.getElementById('invPartId').value = item.PartID;
+                document.getElementById('invPartId').readOnly = true;
+                document.getElementById('invPartName').value = item.PartName;
+                document.getElementById('invQty').value = item.Quantity;
+                document.getElementById('invReorder').value = item.ReorderPoint;
+                document.getElementById('invUnit').value = item.Unit;
+            }
+            openModal('inventoryCrudModal');
+        }
+
+        async function submitInventoryCrud(e) {
+            e.preventDefault();
+            setLoadingState('btnSaveInvCrud', true, "กำลังเซฟลงคลาวด์...");
+            await postToCloud({
+                action: document.getElementById('invFormMode').value === 'ADD' ? "addInventory" : "editInventory",
+                PartID: document.getElementById('invPartId').value.trim(),
+                PartName: document.getElementById('invPartName').value.trim(),
+                Quantity: parseInt(document.getElementById('invQty').value) || 0,
+                ReorderPoint: parseInt(document.getElementById('invReorder').value) || 0,
+                Unit: document.getElementById('invUnit').value.trim()
+            });
+            alert("บันทึกคลังอะไหล่สำเร็จ!");
+            closeModal('inventoryCrudModal');
+            setLoadingState('btnSaveInvCrud', false, "บันทึกข้อมูลคลัง");
+            setTimeout(syncAllData, 1200);
+        }
+
+        async function deleteInventoryItem(partId) {
+            if (!confirm(`คุณต้องการลบอะไหล่รหัส ${partId} ใช่หรือไม่?`)) return;
+            await postToCloud({ action: "deleteInventory", PartID: partId });
+            alert("ลบรายการสำเร็จ");
+            setTimeout(syncAllData, 1000);
+        }
+
+        function openTechnicianCrudModal(mode, techId = '') {
+            document.getElementById('techFormMode').value = mode;
+            if (mode === 'ADD') {
+                document.getElementById('techModalTitle').innerText = "➕ เพิ่มรายชื่อช่างประจำการใหม่";
+                // ✨ แก้ไขตรงนี้: ใช้การบวก String ธรรมดาแทน Utilities.formatString ที่ไม่มีบนเบราว์เซอร์
+                const nextIdNum = technicians.length + 1;
+                document.getElementById('techIdField').value = "T" + (nextIdNum < 10 ? "0" + nextIdNum : nextIdNum);
+                document.getElementById('techIdField').readOnly = false;
+                document.getElementById('techNameField').value = '';
+                document.getElementById('techSpecField').value = '';
+                document.getElementById('techTopicField').value = 'company-it-repair-2026';
+                document.getElementById('techStatusField').value = 'Active';
+            } else {
+                document.getElementById('techModalTitle').innerText = "📝 แก้ไขข้อมูลช่างปฏิบัติการ";
+                const tech = technicians.find(t => t.TechID === techId);
+                if (!tech) return;
+                document.getElementById('techIdField').value = tech.TechID;
+                document.getElementById('techIdField').readOnly = true;
+                document.getElementById('techNameField').value = tech.TechName;
+                document.getElementById('techSpecField').value = tech.Specialization;
+                document.getElementById('techTopicField').value = tech.NtfyTopic;
+                document.getElementById('techStatusField').value = tech.AccountStatus;
+            }
+            openModal('technicianCrudModal');
+        }
+
+        async function submitTechnicianCrud(e) {
+            e.preventDefault();
+            setLoadingState('btnSaveTechCrud', true, "กำลังบันทึกข้อมูล...");
+            await postToCloud({
+                action: document.getElementById('techFormMode').value === 'ADD' ? "addTechnician" : "editTechnician",
+                TechID: document.getElementById('techIdField').value.trim(),
+                TechName: document.getElementById('techNameField').value.trim(),
+                Specialization: document.getElementById('techSpecField').value.trim(),
+                NtfyTopic: document.getElementById('techTopicField').value.trim(),
+                AccountStatus: document.getElementById('techStatusField').value
+            });
+            alert("บันทึกข้อมูลช่างสำเร็จ!");
+            closeModal('technicianCrudModal');
+            setLoadingState('btnSaveTechCrud', false, "บันทึกข้อมูลช่าง");
+            setTimeout(syncAllData, 1200);
+        }
+
+        async function deleteTechnicianItem(techId) {
+            if (!confirm(`คุณต้องการลบช่างรหัส ${techId} ออกจากระบบถาวรใช่หรือไม่?`)) return;
+            await postToCloud({ action: "deleteTechnician", TechID: techId });
+            alert("ลบข้อมูลสำเร็จ");
+            setTimeout(syncAllData, 1000);
+        }
+
+        // --- SUBMISSION FLOWS ---
+        async function submitRepairForm(e) {
+            e.preventDefault();
+            setLoadingState('btnSubmitRepair', true, "กำลังบันทึก...");
+            await postToCloud({
+                action: "createTicket",
+                SubmitterName: currentSession.userObj.FullName,
+                Department: currentSession.userObj.Department,
+                Email: currentSession.userObj.Email,
+                Tel: currentSession.userObj.Tel,
+                AssetName: document.getElementById('reqAsset').value,
+                Description: document.getElementById('reqDesc').value,
+                Location: document.getElementById('reqLocation').value,
+                Urgency: document.getElementById('reqUrgency').value,
+                PhotoData: base64FileData,
+                PhotoName: base64FileName
+            });
+            alert("ส่งใบคำขอแจ้งซ่อมสำเร็จ!");
+            closeModal('repairRequestModal');
+            e.target.reset();
+            document.getElementById('fileNameDisplay').innerText = "เลือกไฟล์รูปภาพ";
+            base64FileData = ""; base64FileName = "";
+            setLoadingState('btnSubmitRepair', false, "ส่งคำขอแจ้งซ่อม");
+            enterSystem();
+        }
+
+        async function submitStatusUpdate(e) {
+            e.preventDefault();
+            setLoadingState('btnSaveStatus', true, "กำลังอัปเดตสถานะ...");
+            const ticketId = document.getElementById('updateTicketId').value;
+            const newStatus = document.getElementById('updateStatus').value;
+            const assigneeVal = document.getElementById('updateAssignee').value;
+            const partSelect = document.getElementById('updatePartId');
+            const partNameSelected = partSelect.selectedIndex > 0 ? partSelect.options[partSelect.selectedIndex].text.split(" (")[0] : "";
+
+            await postToCloud({
+                action: "updateTicketStatus",
+                TicketID: ticketId,
+                Status: newStatus,
+                Assignee: assigneeVal,
+                UpdatedBy: currentSession.userObj.FullName,
+                Remarks: `เปลี่ยนสถานะเป็น ${newStatus} มอบหมายช่าง ${assigneeVal}`,
+                PartUsed: partNameSelected,
+                PartQty: parseInt(document.getElementById('updatePartQty').value) || 0
+            });
+            alert("อัปเดตใบงานเรียบร้อย!");
+            closeModal('statusUpdateModal');
+            setLoadingState('btnSaveStatus', false, "บันทึกข้อมูล");
+            setTimeout(syncAllData, 1200);
+        }
+
+        async function submitCSAT() {
+            setLoadingState('btnSubmitCsat', true, "กำลังส่งแบบประเมิน...");
+            await postToCloud({
+                action: "submitCSAT",
+                TicketID: document.getElementById('csatTicketId').value,
+                CSATScore: selectedScore || 5,
+                UserComment: document.getElementById('csatComment').value
+            });
+            alert("ประเมินคะแนนสำเร็จ ใบงานถูก Closed แล้ว!");
+            closeModal('csatModal');
+            setLoadingState('btnSubmitCsat', false, "ปิดงานสมบูรณ์ (Closed)");
+            setTimeout(syncAllData, 1200);
+        }
+
+        async function trackTicket() {
+            const searchVal = document.getElementById('searchInput').value.trim();
+            if (!searchVal) return;
+            const response = await fetchFromCloud(`action=trackTicket&ticketId=${searchVal}`);
+            if (!response || !response.data || response.data.length === 0) {
+                alert("ไม่พบข้อมูลหมายเลขใบแจ้งซ่อม");
+                document.getElementById('trackingResult').classList.add('hidden');
+                return;
+            }
+            const ticket = response.data[0];
+            if (currentSession.role === 'user' && ticket.SubmitterName !== currentSession.userObj.FullName) {
+                alert("คุณไม่มีสิทธิ์เข้าถึงข้อมูลตั๋วของพนักงานท่านอื่น");
+                document.getElementById('trackingResult').classList.add('hidden');
+                return;
+            }
+
+            const trackingResult = document.getElementById('trackingResult');
+            trackingResult.classList.remove('hidden');
+            document.getElementById('trackIdAndName').innerText = `${ticket.TicketID} - ${ticket.AssetName}`;
+            document.getElementById('trackSubDetails').innerText = `ส่งโดย: ${ticket.SubmitterName} (${ticket.Department})`;
+            document.getElementById('trackAssignee').innerText = `${ticket.Assignee || 'รอมอบหมาย'} / ${ticket.PartUsed || 'ไม่ใช้อะไหล่'}`;
+
+            const badgeDiv = document.getElementById('trackBadge');
+            badgeDiv.innerHTML = ticket.Status === 'Closed' ? `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs px-3 py-1.5 rounded-full font-bold">Closed - เรียบร้อย</span>` :
+                ticket.Status === 'กำลังซ่อม' ? `<span class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs px-3 py-1.5 rounded-full font-bold">กำลังซ่อม</span>` :
+                    ticket.Status === 'รอการตรวจสอบจากผู้แจ้ง' ? `<span class="bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs px-3 py-1.5 rounded-full font-bold">รอผู้แจ้งตรวจงาน</span>` :
+                        `<span class="bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs px-3 py-1.5 rounded-full font-bold">รอดำเนินการ</span>`;
+
+            const timeline = document.getElementById('timelineContainer');
+            timeline.innerHTML = '';
+            const steps = [{ title: "ส่งแจ้งซ่อม" }, { title: "ดำเนินการ" }, { title: "เสร็จแล้ว" }, { title: "ตรวจรับงาน" }];
+            let activeStepIdx = ticket.Status === "กำลังซ่อม" ? 1 : ticket.Status === "รอการตรวจสอบจากผู้แจ้ง" ? 2 : ticket.Status === "Closed" ? 3 : 0;
+
+            steps.forEach((step, idx) => {
+                const isActive = idx <= activeStepIdx;
+                const activeColor = isActive ? "bg-neonCyan text-slate-950 font-bold" : "bg-slate-800 text-slate-500";
+                const activeBar = idx < activeStepIdx ? "bg-neonCyan" : "bg-slate-800";
+                timeline.innerHTML += `
+                    <div class="flex items-center space-x-3 w-full md:w-auto relative z-10">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs ${activeColor}">${idx + 1}</div>
+                        <div><p class="text-xs font-bold ${isActive ? 'text-white' : 'text-slate-500'}">${step.title}</p></div>
+                    </div>`;
+                if (idx < steps.length - 1) timeline.innerHTML += `<div class="hidden md:block flex-grow h-0.5 min-w-[50px] ${activeBar}"></div>`;
+            });
+        }
+
+        function updateDashboardMetrics() {
+            if (currentSession.role !== 'admin') return;
+            document.getElementById('statPending').innerText = tickets.filter(t => t.Status === 'รอดำเนินการ').length;
+            document.getElementById('statProgress').innerText = tickets.filter(t => t.Status === 'กำลังซ่อม').length;
+            document.getElementById('statClosed').innerText = tickets.filter(t => t.Status === 'Closed').length;
+            document.getElementById('statLowStock').innerText = inventory.filter(i => parseInt(i.Quantity) <= parseInt(i.ReorderPoint)).length + " ชิ้น";
+        }
+
+        function populateTechnicianDropdown() {
+            const dropdown = document.getElementById('updateAssignee');
+            if (!dropdown) return;
+            dropdown.innerHTML = '<option value="">-- ยังไม่ระบุผู้ดูแล --</option>';
+            technicians.forEach(tech => {
+                if (tech.AccountStatus === 'Active') {
+                    dropdown.innerHTML += `<option value="${tech.TechName}">${tech.TechName}</option>`;
+                }
+            });
+        }
+
+        function populatePartDropdown() {
+            const dropdown = document.getElementById('updatePartId');
+            if (!dropdown) return;
+            dropdown.innerHTML = '<option value="NONE">-- ไม่ใช้อะไหล่ --</option>';
+            inventory.forEach(item => {
+                dropdown.innerHTML += `<option value="${item.PartID}">${item.PartName} (คงเหลือ: ${item.Quantity})</option>`;
+            });
+        }
+    </script>
+</body>
+
+</html>
