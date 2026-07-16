@@ -1377,6 +1377,44 @@
             setTimeout(syncAllData, 1200);
         }
 
+        // --- USER CSAT MODAL OPERATORS (ชุดฟังก์ชันประเมินความพึงพอใจ) ---
+
+        function openCsatModal(ticketId) {
+            const ticket = tickets.find(t => t.TicketID === ticketId);
+            if (!ticket) {
+                alert("ไม่พบข้อมูลใบงานแจ้งซ่อมนี้");
+                return;
+            }
+
+            document.getElementById('csatTicketId').value = ticketId;
+            setCsatScore(0); // รีเซ็ตดาวเป็น 0 ทุกครั้งที่เปิดหน้าต่างขึ้นมา
+            document.getElementById('csatComment').value = ''; // ล้างกล่องข้อความเก่า
+
+            openModal('csatModal');
+        }
+
+        function setCsatScore(score) {
+            selectedScore = score;
+            const stars = document.querySelectorAll('.star-btn');
+            const hints = ["-", "แย่มาก - ต้องปรับปรุงเร่งด่วน", "พอใช้ - ควรได้รับการปรับปรุง", "ปานกลาง - ระดับมาตรฐาน", "ดี - น่าพึงพอใจ", "ยอดเยี่ยม - ประทับใจมาก"];
+
+            stars.forEach((star, idx) => {
+                if (idx < score) {
+                    // ไฮไลต์ดาวสีเหลืองทองพร้อมเอฟเฟกต์ขยายเล็กน้อย
+                    star.className = "star-btn text-amber-400 transition transform scale-110";
+                } else {
+                    // คืนค่าดาวสีเทาจางสำหรับโหมด Dark และสีเทาเข้มสำหรับโหมด Light
+                    star.className = "star-btn text-slate-300 dark:text-slate-600 transition";
+                }
+            });
+
+            // แสดงข้อความคำใบ้แจ้งระดับคะแนน (เช่น ปานกลาง, ยอดเยี่ยม)
+            const hintText = document.getElementById('starHintText');
+            if (hintText) {
+                hintText.innerText = hints[score];
+            }
+        }
+
         async function submitCSAT() {
             setLoadingState('btnSubmitCsat', true, "กำลังส่งแบบประเมิน...");
             await postToCloud({
